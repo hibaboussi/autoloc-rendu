@@ -121,6 +121,10 @@ Le dernier endpoint reçoit un objet JSON de la forme :
 
 Le contrat est créé comme valide et son montant est calculé à partir du tarif journalier et de la durée (au minimum une journée). Les associations par nom/prénom, description de maintenance ou période doivent correspondre à un seul enregistrement; une absence renvoie 404 et une correspondance ambiguë renvoie 400.
 
+## Atelier 8 — Tâches planifiées
+
+La planification Spring est activée au démarrage de l'application. Du lundi au vendredi à 7 h, `ContratSchedulerService` recherche les contrats dont la date de fin de réservation se situe entre aujourd'hui et les deux prochains jours, puis journalise les contrats concernés. Chaque jour à 1 h, `VehiculeSchedulerService` clôture les réservations confirmées dont la date de fin est atteinte et remet leurs véhicules à l'état `DISPONIBLE`. Les dates de fin étant stockées sans heure (`LocalDate`), la détection des échéances est exprimée en jours calendaires.
+
 ## Génération du schéma
 La configuration finale utilise `spring.jpa.hibernate.ddl-auto=update`. Pour recréer le schéma, vérifier d'abord que MySQL est démarré et que la base `autoloc_db` ne contient aucune donnée à conserver, puis lancer temporairement l'application avec `create` :
 
