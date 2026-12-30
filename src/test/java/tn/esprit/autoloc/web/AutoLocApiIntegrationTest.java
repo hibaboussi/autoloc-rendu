@@ -3,6 +3,7 @@ package tn.esprit.autoloc.web;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.springframework.aop.support.AopUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,6 +14,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import tn.esprit.autoloc.service.IAgenceService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -30,8 +32,14 @@ class AutoLocApiIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private IAgenceService agenceService;
+
     @Test
     void documentsAndExposesCrudEndpointsAndCascadesContractPayment() throws Exception {
+        assertTrue(AopUtils.isAopProxy(agenceService),
+                "Les services doivent être interceptés par le proxy Spring AOP.");
+
         MvcResult swaggerResult = mockMvc.perform(apiRequest(HttpMethod.GET, "/api/swagger-ui.html"))
                 .andExpect(status().is3xxRedirection())
                 .andReturn();

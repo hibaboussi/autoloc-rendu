@@ -129,6 +129,10 @@ La planification Spring est activée au démarrage de l'application. Du lundi au
 
 Les trois requêtes dérivées et les quatre requêtes JPQL sont exposées par les API et documentées dans Swagger. Les paramètres et exemples Postman sont dans [docs/atelier-9-notes.md](docs/atelier-9-notes.md); le dossier **09 - Requêtes de l'atelier 9** de la collection exécute les appels après avoir créé les données nécessaires. `Reservation.dateFin` étant un `LocalDate`, la requête d'échéance sous N heures travaille à la précision du jour et non de l'heure.
 
+## Atelier 10 — Programmation orientée aspect (Spring AOP)
+
+La classe `ServiceLoggingAspect` applique les advices `@Before`, `@Around`, `@AfterReturning`, `@AfterThrowing` et `@After` aux méthodes publiques des services. Les logs d'entrée, de sortie, de durée et d'erreur s'affichent dans la console. Le code source et le détail de la vérification sont dans [docs/atelier-10-notes.md](docs/atelier-10-notes.md).
+
 ## Génération du schéma
 La configuration finale utilise `spring.jpa.hibernate.ddl-auto=update`. Pour recréer le schéma, vérifier d'abord que MySQL est démarré et que la base `autoloc_db` ne contient aucune donnée à conserver, puis lancer temporairement l'application avec `create` :
 
