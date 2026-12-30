@@ -17,14 +17,17 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.web.dto.ApiError;
 import tn.esprit.autoloc.web.dto.AgenceRequest;
+import tn.esprit.autoloc.web.dto.AgenceRevenueResponse;
 import tn.esprit.autoloc.web.dto.AgenceResponse;
 import tn.esprit.autoloc.web.mapper.AgenceMapper;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -53,6 +56,19 @@ public class AgenceController {
     @ApiResponse(responseCode = "200", description = "Liste des agences")
     public List<AgenceResponse> findAll() {
         return agenceService.findAll().stream().map(agenceMapper::toResponse).toList();
+    }
+
+    @GetMapping("/contrats-superieurs")
+    @Operation(summary = "Lister les agences ayant un contrat supérieur au montant indiqué")
+    public List<AgenceResponse> findWithContractsAbove(
+            @Parameter(description = "Montant minimal exclu") @RequestParam BigDecimal montant) {
+        return agenceService.findWithContractsAbove(montant).stream().map(agenceMapper::toResponse).toList();
+    }
+
+    @GetMapping("/chiffre-affaires")
+    @Operation(summary = "Calculer le chiffre d'affaires des contrats par agence")
+    public List<AgenceRevenueResponse> findRevenueByAgency() {
+        return agenceService.findRevenueByAgency();
     }
 
     @GetMapping("/{id}")

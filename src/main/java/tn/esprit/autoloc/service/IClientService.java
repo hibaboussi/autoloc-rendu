@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.service;
 
 import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.web.dto.ClientReservationCountResponse;
 
 import java.util.List;
 
@@ -15,4 +16,6 @@ public interface IClientService {
     Client update(Long id, Client client);
 
     void deleteById(Long id);
+
+    List<ClientReservationCountResponse> findTopClientsByReservationCount();
 }

@@ -63,6 +63,22 @@ public class ContratController {
         return contratService.findAll().stream().map(contratMapper::toResponse).toList();
     }
 
+    @GetMapping("/par-client")
+    @Operation(summary = "Rechercher les contrats d'un client par nom et prénom")
+    public List<ContratResponse> findByClientName(
+            @Parameter(description = "Nom du client") @RequestParam String nom,
+            @Parameter(description = "Prénom du client") @RequestParam String prenom) {
+        return contratService.findByClientName(nom, prenom).stream().map(contratMapper::toResponse).toList();
+    }
+
+    @GetMapping("/echeance-proche")
+    @Operation(summary = "Rechercher les contrats arrivant à échéance sous N heures")
+    public List<ContratResponse> findExpiringWithinHours(
+            @Parameter(description = "Horizon de recherche en heures, strictement positif")
+            @RequestParam int heures) {
+        return contratService.findExpiringWithinHours(heures).stream().map(contratMapper::toResponse).toList();
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "Consulter un contrat")
     @ApiResponses({

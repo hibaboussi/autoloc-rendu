@@ -125,6 +125,10 @@ Le contrat est créé comme valide et son montant est calculé à partir du tari
 
 La planification Spring est activée au démarrage de l'application. Du lundi au vendredi à 7 h, `ContratSchedulerService` recherche les contrats dont la date de fin de réservation se situe entre aujourd'hui et les deux prochains jours, puis journalise les contrats concernés. Chaque jour à 1 h, `VehiculeSchedulerService` clôture les réservations confirmées dont la date de fin est atteinte et remet leurs véhicules à l'état `DISPONIBLE`. Les dates de fin étant stockées sans heure (`LocalDate`), la détection des échéances est exprimée en jours calendaires.
 
+## Atelier 9 — Requêtes keyword et JPQL
+
+Les trois requêtes dérivées et les quatre requêtes JPQL sont exposées par les API et documentées dans Swagger. Les paramètres et exemples Postman sont dans [docs/atelier-9-notes.md](docs/atelier-9-notes.md); le dossier **09 - Requêtes de l'atelier 9** de la collection exécute les appels après avoir créé les données nécessaires. `Reservation.dateFin` étant un `LocalDate`, la requête d'échéance sous N heures travaille à la précision du jour et non de l'heure.
+
 ## Génération du schéma
 La configuration finale utilise `spring.jpa.hibernate.ddl-auto=update`. Pour recréer le schéma, vérifier d'abord que MySQL est démarré et que la base `autoloc_db` ne contient aucune donnée à conserver, puis lancer temporairement l'application avec `create` :
 

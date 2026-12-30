@@ -926,7 +926,61 @@
       ]
     },
     {
-      "name": "09 - Nettoyage (exécuter à la fin)",
+      "name": "09 - Requêtes de l'atelier 9",
+      "item": [
+        {
+          "name": "[200] Contrats par nom et prénom du client",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/contrats/par-client?nom=Boussii&prenom=Hiba%20modifi%C3%A9"
+          }
+        },
+        {
+          "name": "[200] Réservations d'un client et véhicule par date de fin",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reservations/par-client-vehicule?clientId={{clientId}}&vehiculeId={{vehiculeId}}&dateDebut=2026-12-01&dateFin=2026-12-31"
+          }
+        },
+        {
+          "name": "[200] Agences avec contrat supérieur au montant",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/agences/contrats-superieurs?montant=400"
+          }
+        },
+        {
+          "name": "[200] Véhicules disponibles par ville, catégorie et période",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/vehicules/disponibles?ville=Tunis&categorie=CITADINE&dateDebut=2026-12-01&dateFin=2026-12-03"
+          }
+        },
+        {
+          "name": "[200] Chiffre d'affaires par agence",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/agences/chiffre-affaires"
+          }
+        },
+        {
+          "name": "[200] Contrats arrivant à échéance sous 24 heures",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/contrats/echeance-proche?heures=24"
+          }
+        },
+        {
+          "name": "[200] Top 5 des clients par réservations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/clients/top-reservations"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Nettoyage (exécuter à la fin)",
       "item": [
         {
           "name": "[204] Supprimer la réservation",

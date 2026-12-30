@@ -20,6 +20,7 @@ import tn.esprit.autoloc.web.mapper.ReservationMapper;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 @Service
@@ -109,5 +110,16 @@ public class ReservationServiceImpl implements IReservationService {
         savedReservation.setContrat(savedContrat);
 
         return reservationMapper.toResponseDTO(savedReservation);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Reservation> findByClientVehiculeAndEndDateRange(
+            Long clientId, Long vehiculeId, LocalDate dateDebut, LocalDate dateFin) {
+        if (dateDebut.isAfter(dateFin)) {
+            throw new IllegalArgumentException("La date de début doit précéder ou égaler la date de fin.");
+        }
+        return reservationRepository.findAllByClient_IdClientAndVehicule_IdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                clientId, vehiculeId, dateDebut, dateFin);
     }
 }

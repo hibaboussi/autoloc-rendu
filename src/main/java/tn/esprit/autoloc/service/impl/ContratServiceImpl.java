@@ -14,6 +14,7 @@ import tn.esprit.autoloc.web.mapper.ContratMapper;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
@@ -89,5 +90,23 @@ public class ContratServiceImpl implements IContratService {
         Contrat savedContrat = contratRepository.save(contrat);
         reservation.setContrat(savedContrat);
         return contratMapper.toDTO(savedContrat);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Contrat> findByClientName(String nom, String prenom) {
+        return contratRepository
+                .findAllByReservation_Client_NomIgnoreCaseAndReservation_Client_PrenomIgnoreCase(nom, prenom);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Contrat> findExpiringWithinHours(int heures) {
+        if (heures <= 0) {
+            throw new IllegalArgumentException("Le nombre d'heures doit être strictement positif.");
+        }
+        LocalDateTime maintenant = LocalDateTime.now();
+        return contratRepository.findExpiringBetween(
+                maintenant.toLocalDate(), maintenant.plusHours(heures).toLocalDate());
     }
 }

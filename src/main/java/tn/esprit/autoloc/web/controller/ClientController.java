@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IClientService;
 import tn.esprit.autoloc.web.dto.ApiError;
 import tn.esprit.autoloc.web.dto.ClientRequest;
+import tn.esprit.autoloc.web.dto.ClientReservationCountResponse;
 import tn.esprit.autoloc.web.dto.ClientResponse;
 import tn.esprit.autoloc.web.mapper.ClientMapper;
 
@@ -55,6 +56,12 @@ public class ClientController {
         return clientService.findAll().stream()
                 .map(clientMapper::toResponse)
                 .toList();
+    }
+
+    @GetMapping("/top-reservations")
+    @Operation(summary = "Lister les cinq clients ayant le plus de réservations")
+    public List<ClientReservationCountResponse> findTopClientsByReservationCount() {
+        return clientService.findTopClientsByReservationCount();
     }
 
     @GetMapping("/{id}")

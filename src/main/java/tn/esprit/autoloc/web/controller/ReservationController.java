@@ -31,6 +31,7 @@ import tn.esprit.autoloc.web.dto.ReservationWithContratRequestDTO;
 import tn.esprit.autoloc.web.mapper.ReservationMapper;
 
 import java.util.List;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/reservations")
@@ -65,6 +66,17 @@ public class ReservationController {
     @ApiResponse(responseCode = "200", description = "Liste des réservations")
     public List<ReservationResponse> findAll() {
         return reservationService.findAll().stream().map(reservationMapper::toResponse).toList();
+    }
+
+    @GetMapping("/par-client-vehicule")
+    @Operation(summary = "Rechercher les réservations d'un client et véhicule par date de fin")
+    public List<ReservationResponse> findByClientVehiculeAndEndDateRange(
+            @RequestParam Long clientId,
+            @RequestParam Long vehiculeId,
+            @Parameter(description = "Date de début incluse, format yyyy-MM-dd") @RequestParam LocalDate dateDebut,
+            @Parameter(description = "Date de fin incluse, format yyyy-MM-dd") @RequestParam LocalDate dateFin) {
+        return reservationService.findByClientVehiculeAndEndDateRange(clientId, vehiculeId, dateDebut, dateFin)
+                .stream().map(reservationMapper::toResponse).toList();
     }
 
     @GetMapping("/{id}")

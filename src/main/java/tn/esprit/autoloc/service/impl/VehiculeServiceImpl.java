@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.domain.StatutVehicule;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IMaintenanceRepository;
@@ -15,6 +16,7 @@ import tn.esprit.autoloc.service.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.web.dto.VehiculeDTO;
 import tn.esprit.autoloc.web.mapper.VehiculeMapper;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -86,5 +88,15 @@ public class VehiculeServiceImpl implements IVehiculeService {
         maintenanceRepository.save(maintenance);
         vehicule.setStatut(StatutVehicule.MAINTENANCE);
         return vehiculeMapper.toDTO(vehiculeRepository.save(vehicule));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Vehicule> findAvailableForPeriod(
+            String ville, CategorieVehicule categorie, LocalDate dateDebut, LocalDate dateFin) {
+        if (dateDebut.isAfter(dateFin)) {
+            throw new IllegalArgumentException("La date de début doit précéder ou égaler la date de fin.");
+        }
+        return vehiculeRepository.findAvailableForPeriod(ville, categorie, dateDebut, dateFin);
     }
 }

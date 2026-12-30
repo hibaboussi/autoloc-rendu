@@ -42,6 +42,9 @@ class AutoLocApiIntegrationTest {
         assertTrue(openApi.path("paths").has("/agences"));
         assertTrue(openApi.path("paths").has("/clients"));
         assertTrue(openApi.path("paths").has("/vehicules"));
+        assertTrue(openApi.path("paths").has("/vehicules/disponibles"));
+        assertTrue(openApi.path("paths").has("/agences/chiffre-affaires"));
+        assertTrue(openApi.path("paths").has("/clients/top-reservations"));
 
         long agenceId = create("/api/agences",
                 "{\"nom\":\"Agence test\",\"ville\":\"Tunis\",\"adresse\":\"10 rue test\",\"telephone\":\"71000001\"}",
@@ -69,7 +72,7 @@ class AutoLocApiIntegrationTest {
                 "{\"nom\":\"\",\"prenom\":\"Test\",\"email\":\"invalide\",\"telephone\":\"22000002\","
                         + "\"numPermis\":\"INVALIDE\",\"dateInscription\":\"2026-11-11\"}", 400);
         put("/api/clients/" + clientId,
-                "{\"nom\":\"Client modifié\",\"prenom\":\"Test\",\"email\":\"client-" + unique
+                "{\"nom\":\"ClientModifie\",\"prenom\":\"Test\",\"email\":\"client-" + unique
                         + "@example.com\",\"telephone\":\"22000003\",\"numPermis\":\"P-" + unique
                         + "\",\"dateInscription\":\"2026-11-11\"}", 200);
 
@@ -156,6 +159,47 @@ class AutoLocApiIntegrationTest {
         assertEquals(520, updatedContrat.path("montantTotal").asInt());
         assertEquals(paiementId, updatedContrat.path("paiementId").asLong());
 
+        JsonNode clientContrats = objectMapper.readTree(get(
+                "/api/contrats/par-client?nom=clientmodifie&prenom=test", 200)
+                .getResponse().getContentAsString());
+        assertEquals(1, clientContrats.size());
+        assertEquals(contratId, clientContrats.get(0).path("idContrat").asLong());
+
+        JsonNode filteredReservations = objectMapper.readTree(get(
+                "/api/reservations/par-client-vehicule?clientId=" + clientId + "&vehiculeId=" + vehiculeId
+                        + "&dateDebut=2026-12-01&dateFin=2026-12-31", 200)
+                .getResponse().getContentAsString());
+        assertEquals(1, filteredReservations.size());
+        assertEquals(reservationId, filteredReservations.get(0).path("idReservation").asLong());
+
+        JsonNode agenciesAboveAmount = objectMapper.readTree(
+                get("/api/agences/contrats-superieurs?montant=500", 200)
+                        .getResponse().getContentAsString());
+        assertTrue(agenciesAboveAmount.toString().contains(Long.toString(agenceId)));
+
+        JsonNode availableVehicles = objectMapper.readTree(get(
+                "/api/vehicules/disponibles?ville=Tunis&categorie=CITADINE"
+                        + "&dateDebut=2026-12-02&dateFin=2026-12-03", 200)
+                .getResponse().getContentAsString());
+        assertFalse(availableVehicles.toString().contains(Long.toString(vehiculeId)),
+                "Un véhicule ayant une réservation chevauchante ne doit pas être disponible.");
+
+        JsonNode revenues = objectMapper.readTree(get("/api/agences/chiffre-affaires", 200)
+                .getResponse().getContentAsString());
+        assertEquals(520, revenues.get(0).path("chiffreAffaires").decimalValue().intValue());
+
+        JsonNode expiringContracts = objectMapper.readTree(
+                get("/api/contrats/echeance-proche?heures=24", 200)
+                        .getResponse().getContentAsString());
+        assertTrue(expiringContracts.isArray());
+        get("/api/contrats/echeance-proche?heures=0", 400);
+
+        JsonNode topClients = objectMapper.readTree(get("/api/clients/top-reservations", 200)
+                .getResponse().getContentAsString());
+        assertEquals(1, topClients.size());
+        assertEquals(clientId, topClients.get(0).path("clientId").asLong());
+        assertEquals(1, topClients.get(0).path("nombreReservations").asInt());
+
         MvcResult conflict = mockMvc.perform(apiRequest(HttpMethod.DELETE, "/api/agences/" + agenceId))
                 .andExpect(status().isConflict())
                 .andReturn();
@@ -218,7 +262,7 @@ class AutoLocApiIntegrationTest {
     }
 
     private static MockHttpServletRequestBuilder apiRequest(HttpMethod method, String path) {
-        String servletPath = path.substring("/api".length());
+        String servletPath = path.substring("/api".length()).split("\\?", 2)[0];
         return MockMvcRequestBuilders.request(method, path)
                 .contextPath("/api")
                 .servletPath(servletPath);

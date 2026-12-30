@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.service.IEquipementService;
 import tn.esprit.autoloc.service.IVehiculeService;
@@ -31,6 +32,7 @@ import tn.esprit.autoloc.web.dto.VehiculeDTO;
 import tn.esprit.autoloc.web.mapper.VehiculeMapper;
 
 import java.util.List;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/vehicules")
@@ -62,6 +64,17 @@ public class VehiculeController {
     @ApiResponse(responseCode = "200", description = "Liste des véhicules")
     public List<VehiculeResponse> findAll() {
         return vehiculeService.findAll().stream().map(vehiculeMapper::toResponse).toList();
+    }
+
+    @GetMapping("/disponibles")
+    @Operation(summary = "Rechercher les véhicules disponibles pour une ville, catégorie et période")
+    public List<VehiculeResponse> findAvailableForPeriod(
+            @RequestParam String ville,
+            @RequestParam CategorieVehicule categorie,
+            @Parameter(description = "Date de début incluse, format yyyy-MM-dd") @RequestParam LocalDate dateDebut,
+            @Parameter(description = "Date de fin incluse, format yyyy-MM-dd") @RequestParam LocalDate dateFin) {
+        return vehiculeService.findAvailableForPeriod(ville, categorie, dateDebut, dateFin)
+                .stream().map(vehiculeMapper::toResponse).toList();
     }
 
     @GetMapping("/{id}")

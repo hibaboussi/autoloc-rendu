@@ -4,7 +4,6 @@ import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.web.dto.ContratDTO;
 
 import java.time.LocalDate;
-
 import java.util.List;
 
 public interface IContratService {
@@ -20,4 +19,8 @@ public interface IContratService {
     void deleteById(Long id);
 
     ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin);
+
+    List<Contrat> findByClientName(String nom, String prenom);
+
+    List<Contrat> findExpiringWithinHours(int heures);
 }
